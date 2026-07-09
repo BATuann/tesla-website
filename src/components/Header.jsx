@@ -33,7 +33,7 @@ export default function Header() {
     <header className="fixed inset-x-0 top-0 z-50 bg-white/95 shadow-header backdrop-blur">
       <div className="container-x flex h-[72px] items-center justify-between">
         <NavLink to="/" aria-label="TESLA - Trang chủ">
-          <Logo />
+          <Logo headerVariant />
         </NavLink>
 
         {/* Desktop nav */}

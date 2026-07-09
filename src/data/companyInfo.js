@@ -9,7 +9,7 @@ export const companyInfo = {
   founded: "07/03/2017",
   employees: 20,
   phone: "024 1234 5678",
-  email: "info@tesla.com.vn",
+  email: "teslavietnam2017@gmail.com",
   workingHours: "Thứ 2 - Thứ 6: 8:30 - 17:30",
   fields: [
     "Tư vấn chuyển đổi số",

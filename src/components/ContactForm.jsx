@@ -1,12 +1,39 @@
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, LoaderCircle } from "lucide-react";
 import Button from "./Button";
+import { companyInfo } from "../data/companyInfo";
+
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/maqgzgne";
 
 const fields = [
-  { name: "name", label: "Họ và tên", type: "text", required: true },
-  { name: "phone", label: "Số điện thoại", type: "tel", required: true },
-  { name: "email", label: "Email", type: "email", required: true },
-  { name: "company", label: "Doanh nghiệp", type: "text", required: false },
+  {
+    name: "name",
+    label: "Họ và tên",
+    type: "text",
+    required: true,
+    autoComplete: "name",
+  },
+  {
+    name: "phone",
+    label: "Số điện thoại",
+    type: "tel",
+    required: true,
+    autoComplete: "tel",
+  },
+  {
+    name: "email",
+    label: "Email",
+    type: "email",
+    required: true,
+    autoComplete: "email",
+  },
+  {
+    name: "company",
+    label: "Doanh nghiệp",
+    type: "text",
+    required: false,
+    autoComplete: "organization",
+  },
 ];
 
 const empty = { name: "", phone: "", email: "", company: "", message: "" };
@@ -15,10 +42,13 @@ export default function ContactForm() {
   const [form, setForm] = useState(empty);
   const [sent, setSent] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const update = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
+    setSubmitError("");
   };
 
   const validate = () => {
@@ -32,12 +62,32 @@ export default function ContactForm() {
     return Object.keys(next).length === 0;
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
-    // TODO: kết nối API / email service thật tại đây.
-    setSent(true);
-    setForm(empty);
+    if (isSubmitting || !validate()) return;
+
+    const formData = new FormData(e.currentTarget);
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("Formspree request failed");
+
+      setSent(true);
+      setForm(empty);
+    } catch {
+      setSubmitError(
+        `Không thể gửi yêu cầu lúc này. Vui lòng thử lại hoặc liên hệ qua email ${companyInfo.email}.`,
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (sent) {
@@ -61,23 +111,43 @@ export default function ContactForm() {
     }`;
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
+    <form
+      action={FORMSPREE_ENDPOINT}
+      method="POST"
+      onSubmit={submit}
+      noValidate
+      className="space-y-4"
+    >
+      <input type="hidden" name="_subject" value="Yêu cầu tư vấn mới từ website TESLA Việt Nam" />
+      <input type="hidden" name="form_type" value="Liên hệ / Trao đổi dự án" />
+
       <div className="grid gap-4 sm:grid-cols-2">
-        {fields.map((f) => (
-          <div key={f.name}>
-            <label htmlFor={f.name} className="mb-1.5 block text-sm font-medium text-navy-deep/80">
-              {f.label} {f.required && <span className="text-gold-dark">*</span>}
+        {fields.map((field) => (
+          <div key={field.name}>
+            <label
+              htmlFor={field.name}
+              className="mb-1.5 block text-sm font-medium text-navy-deep/80"
+            >
+              {field.label} {field.required && <span className="text-gold-dark">*</span>}
             </label>
             <input
-              id={f.name}
-              name={f.name}
-              type={f.type}
-              value={form[f.name]}
+              id={field.name}
+              name={field.name}
+              type={field.type}
+              required={field.required}
+              autoComplete={field.autoComplete}
+              value={form[field.name]}
               onChange={update}
-              placeholder={f.label}
-              className={inputClass(f.name)}
+              placeholder={field.label}
+              aria-invalid={Boolean(errors[field.name])}
+              aria-describedby={errors[field.name] ? `${field.name}-error` : undefined}
+              className={inputClass(field.name)}
             />
-            {errors[f.name] && <p className="mt-1 text-xs text-red-500">{errors[f.name]}</p>}
+            {errors[field.name] && (
+              <p id={`${field.name}-error`} className="mt-1 text-xs text-red-500">
+                {errors[field.name]}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -97,8 +167,32 @@ export default function ContactForm() {
         />
       </div>
 
-      <Button type="submit" size="lg" withArrow className="mt-2">
-        Gửi yêu cầu tư vấn
+      {submitError && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{submitError}</span>
+        </div>
+      )}
+
+      <Button
+        type="submit"
+        size="lg"
+        withArrow={!isSubmitting}
+        disabled={isSubmitting}
+        aria-busy={isSubmitting}
+        className="mt-2 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isSubmitting ? (
+          <>
+            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Đang gửi...
+          </>
+        ) : (
+          "Gửi yêu cầu tư vấn"
+        )}
       </Button>
     </form>
   );

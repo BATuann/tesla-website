@@ -8,7 +8,10 @@ export default function Footer() {
     <footer className="bg-navy-deep text-white">
       <div className="container-x grid gap-10 py-14 md:grid-cols-12">
         <div className="md:col-span-5">
-          <Logo light />
+          <Logo
+            headerVariant
+            className="w-fit rounded-xl bg-white px-3.5 py-2.5 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.65)]"
+          />
           <p className="mt-5 max-w-sm text-sm font-medium leading-relaxed text-white/70">
             {companyInfo.legalName}
           </p>
