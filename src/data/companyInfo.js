@@ -8,7 +8,7 @@ export const companyInfo = {
   address: "Số 79, Lô 4, Đường Láng Yên, Tổ 37B, Phường Hồng Hà, Hà Nội",
   founded: "07/03/2017",
   employees: 20,
-  phone: "024 1234 5678",
+  phone: "024.777.6823",
   email: "teslavietnam2017@gmail.com",
   workingHours: "Thứ 2 - Thứ 6: 8:30 - 17:30",
   fields: [
